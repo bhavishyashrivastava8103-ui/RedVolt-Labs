@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acme Solutions — Animated Business Website</title>
+  <meta name="description" content="A fully animated, responsive business landing page — single file (HTML/CSS/JS) ready for VS Code." />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --accent:#6ee7b7; /* mint */
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius: 14px;
+      --container: 1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background:linear-gradient(180deg,var(--bg), #071023 120%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      scroll-behavior:smooth;
+    }
+
+    /* page container */
+    .wrap{max-width:var(--container);margin:0 auto;padding:32px;}
+
+    /* navbar */
+    header{position:sticky;top:12px;z-index:40}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);backdrop-filter: blur(6px);border-radius:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:800;color:#04201a}
+    nav ul{display:flex;gap:18px;list-style:none;padding:0;margin:0}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    nav a:hover{color:var(--accent)}
+    .cta{padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#04201a;font-weight:700;box-shadow:0 8px 30px rgba(6,95,70,0.12);border:none;cursor:pointer}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center;padding:64px 8px}
+    .hero .eyebrow{color:var(--accent);font-weight:700;letter-spacing:0.06em}
+    .hero h1{font-size:42px;margin:12px 0 8px;line-height:1.02}
+    .hero p{color:var(--muted);margin:0 0 18px}
+    .actions{display:flex;gap:12px}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 14px;border-radius:10px;color:var(--muted);font-weight:600}
+
+    /* animated card */
+    .card{background:linear-gradient(180deg,var(--card), rgba(255,255,255,0.02));padding:18px;border-radius:18px;box-shadow:0 10px 40px rgba(2,6,23,0.6);}
+    .stats{display:flex;gap:12px}
+    .stat{flex:1;padding:10px;background:var(--glass);border-radius:12px;text-align:center}
+    .stat .num{font-size:20px;font-weight:800;color:var(--accent)}
+    .stat small{display:block;color:var(--muted)}
+
+    /* features */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+    .feature{padding:18px;border-radius:12px;background:linear-gradient(180deg,var(--glass),transparent);border:1px solid rgba(255,255,255,0.02);min-height:120px}
+    .feature h4{margin:0 0 6px}
+    .feature p{color:var(--muted);font-size:14px;margin:0}
+
+    /* portfolio */
+    .portfolio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .work{position:relative;border-radius:12px;overflow:hidden;min-height:160px;background:#081223}
+    .work img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .work:hover img{transform:scale(1.06)}
+    .work .overlay{position:absolute;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(180deg,transparent,rgba(2,6,23,0.8));color:#fff}
+
+    /* contact & footer */
+    .contact{display:flex;gap:18px;align-items:stretch}
+    .contact form{flex:1;padding:18px;border-radius:12px;background:var(--glass-2)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .submit{margin-top:8px;padding:10px 14px;border-radius:12px;border:none;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#04201a}
+
+    footer{margin-top:32px;padding:18px;text-align:center;color:var(--muted)}
+
+    /* small screens */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr;}
+      .grid,.portfolio{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:600px){
+      .wrap{padding:18px}
+      nav ul{display:none}
+      .hero h1{font-size:28px}
+      .grid,.portfolio{grid-template-columns:1fr}
+    }
+
+    /* Animations */
+    .fade-in{opacity:0;transform:translateY(18px);transition:all .8s cubic-bezier(.2,.9,.3,1)}
+    .fade-in.show{opacity:1;transform:none}
+
+    .float{animation:float 6s ease-in-out infinite}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+
+    /* typing effect */
+    .typing{display:inline-block;overflow:hidden;white-space:nowrap;border-right:3px solid rgba(255,255,255,0.12);animation:caret 800ms steps(1) infinite}
+    @keyframes caret{50%{border-color:transparent}} 
+
+    /* subtle entrance for cards */
+    .reveal-up{opacity:0;transform:translateY(12px) scale(.99);transition:all .7s cubic-bezier(.2,.9,.3,1)}
+    .reveal-up.show{opacity:1;transform:none}
+
+    /* pulse accent */
+    .pulse{position:relative}
+    .pulse::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(110,231,183,0.15);animation:pulse 2.4s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(110,231,183,0.08)}70%{box-shadow:0 0 0 18px rgba(110,231,183,0)}100%{box-shadow:0 0 0 0 rgba(110,231,183,0)}}
+
+    /* simple svg wave */
+    .wave{display:block;margin-top:18px}
+
+    /* tiny helper */
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="nav">
+        <div class="brand">
+          <div class="logo">AS</div>
+          <div>
+            <div style="font-weight:800">Acme Solutions</div>
+            <small class="muted">Modern digital agency</small>
+          </div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#work">Work</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="ghost">Schedule a call</button>
+          <button class="cta pulse">Get started</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow fade-in">Trusted by 500+ companies</div>
+          <h1 class="fade-in">We build <span class="typing" id="typing"></span></h1>
+          <p class="fade-in muted">Beautiful interfaces and measurable results. Design, branding and web apps that scale with your business.</p>
+          <div class="actions fade-in">
+            <button class="cta">Start a Project</button>
+            <button class="ghost">Our Work</button>
+          </div>
+
+          <div class="card reveal-up" style="margin-top:18px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div>
+                <strong>Launch-ready websites</strong>
+                <div class="muted">From idea to deployment</div>
+              </div>
+              <div class="stats" style="max-width:380px">
+                <div class="stat">
+                  <div class="num" data-target="120">0</div>
+                  <small>Projects</small>
+                </div>
+                <div class="stat">
+                  <div class="num" data-target="15">0</div>
+                  <small>Years</small>
+                </div>
+                <div class="stat">
+                  <div class="num" data-target="98">0</div>
+                  <small>% Satisfaction</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="feature">
+                <h4>Design Systems</h4>
+                <p>Create consistent, reusable UIs that keep your product cohesive.</p>
+              </div>
+              <div class="feature">
+                <h4>Product Strategy</h4>
+                <p>We help you define a roadmap tied to measurable outcomes.</p>
+              </div>
+              <div class="feature">
+                <h4>Engineering</h4>
+                <p>Robust frontend and backend engineering for scale and speed.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card float" style="padding:22px;min-height:360px;display:flex;flex-direction:column;gap:12px;justify-content:space-between">
+            <div>
+              <h3 style="margin:0">Project Snapshot</h3>
+              <p class="muted" style="margin:6px 0 0">A quick look at a typical delivery</p>
+            </div>
+            <div style="display:grid;gap:10px">
+              <div class="muted">Phase</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div style="flex:1;background:linear-gradient(90deg,#062433,#08324a);height:12px;border-radius:10px;overflow:hidden;position:relative">
+                  <div style="position:absolute;left:0;top:0;bottom:0;width:72%;background:linear-gradient(90deg,var(--accent),#60a5fa);border-radius:10px;animation:load 2s ease"></div>
+                </div>
+                <small class="muted">72%</small>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div style="flex:1;background:linear-gradient(90deg,#062433,#08324a);height:12px;border-radius:10px;overflow:hidden;position:relative">
+                  <div style="position:absolute;left:0;top:0;bottom:0;width:36%;background:linear-gradient(90deg,#7dd3fc,#60a5fa);border-radius:10px;animation:load 2.2s ease"></div>
+                </div>
+                <small class="muted">36%</small>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="muted">Estimated</div>
+                <div style="font-weight:800">6 weeks</div>
+              </div>
+              <div style="text-align:right">
+                <div class="muted">Budget</div>
+                <div style="font-weight:800">$12k</div>
+              </div>
+            </div>
+          </div>
+
+          <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" style="width:100%;height:80px;display:block">
+            <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440 100 L0 100 Z" fill="rgba(110,231,183,0.06)"></path>
+          </svg>
+        </aside>
+      </section>
+
+      <section id="services" style="margin-top:20px">
+        <h2 class="fade-in">Services</h2>
+        <p class="muted fade-in">What we do — crafted for growth</p>
+        <div class="grid" style="margin-top:12px">
+          <div class="feature reveal-up">
+            <h4>Branding & identity</h4>
+            <p>Logo, tone, and design direction that sets you apart.</p>
+          </div>
+          <div class="feature reveal-up">
+            <h4>Web & apps</h4>
+            <p>Fast, accessible, and delightful experiences across devices.</p>
+          </div>
+          <div class="feature reveal-up">
+            <h4>Growth</h4>
+            <p>Data-informed marketing and optimization that moves the needle.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" style="margin-top:28px">
+        <h2 class="fade-in">Selected Work</h2>
+        <p class="muted fade-in">A few recent projects</p>
+        <div class="portfolio" style="margin-top:12px">
+          <div class="work reveal-up">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200&auto=format&fit=crop" alt="project 1">
+            <div class="overlay"><strong>Fintech Dashboard</strong><div class="muted">Data visualisation for finance</div></div>
+          </div>
+          <div class="work reveal-up">
+            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop" alt="project 2">
+            <div class="overlay"><strong>Brand Refresh</strong><div class="muted">New identity and website</div></div>
+          </div>
+          <div class="work reveal-up">
+            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1200&auto=format&fit=crop" alt="project 3">
+            <div class="overlay"><strong>E‑commerce Platform</strong><div class="muted">Scalable storefront and CMS</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" style="margin-top:28px">
+        <h2 class="fade-in">About</h2>
+        <p class="muted fade-in">We are a small team of designers and engineers focused on building sustainable products and great user experiences.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px">
+          <div class="card reveal-up">
+            <h4>Our approach</h4>
+            <p class="muted">User-first, iterative, and measurable. Rapid prototyping combined with production-ready engineering.</p>
+          </div>
+          <div class="card reveal-up">
+            <h4>Why choose us</h4>
+            <ul class="muted">
+              <li>Integrated design + engineering</li>
+              <li>Transparent timelines</li>
+              <li>Focus on long-term value</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" style="margin-top:28px">
+        <h2 class="fade-in">Contact</h2>
+        <p class="muted fade-in">Let's start something great together.</p>
+        <div class="contact" style="margin-top:12px">
+          <form class="reveal-up" onsubmit="handleSubmit(event)">
+            <label for="name">Name</label>
+            <input id="name" required placeholder="Your name">
+            <label for="email" style="margin-top:8px">Email</label>
+            <input id="email" type="email" required placeholder="name@email.com">
+            <label for="message" style="margin-top:8px">Message</label>
+            <textarea id="message" rows="4" placeholder="Tell us about your needs"></textarea>
+            <button class="submit">Send Message</button>
+          </form>
+
+          <div class="card reveal-up" style="min-width:260px;padding:18px">
+            <h4 style="margin:0">Office</h4>
+            <div class="muted" style="margin-top:6px">123 Market Street<br/>Metropolis, Earth</div>
+            <div style="margin-top:12px">
+              <strong>Phone</strong>
+              <div class="muted">+1 (555) 123-456</div>
+            </div>
+            <div style="margin-top:12px">
+              <strong>Email</strong>
+              <div class="muted">hello@acme.test</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <small>© <span id="year"></span> Acme Solutions — crafted with care</small>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // small helper: reveal on scroll
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('show');
+          e.target.classList.add('show');
+        }
+      })
+    },{threshold:0.12});
+    document.querySelectorAll('.fade-in, .reveal-up').forEach(n=>observer.observe(n));
+
+    // animated counters
+    function animateCounters(){
+      document.querySelectorAll('.num').forEach(el=>{
+        const t = +el.dataset.target || 0;
+        let v = 0;
+        const step = Math.max(1, Math.floor(t/80));
+        const id = setInterval(()=>{
+          v += step;
+          if(v >= t){el.textContent = t; clearInterval(id)} else el.textContent = v;
+        },18);
+      })
+    }
+    // run when stats visible
+    const stats = document.querySelector('.stats');
+    if(stats){
+      const sObs = new IntersectionObserver((entries)=>{
+        if(entries[0].isIntersecting){animateCounters(); sObs.disconnect()}
+      },{threshold:0.2});
+      sObs.observe(stats)
+    }
+
+    // typing effect
+    const words = ['beautiful products.','reliable systems.','growth-focused teams.'];
+    let wi=0, ci=0; const tEl = document.getElementById('typing');
+    function type(){
+      const w = words[wi];
+      tEl.textContent = w.slice(0, ci+1);
+      ci++;
+      if(ci >= w.length){
+        setTimeout(()=>{erase()},1200);
+      } else setTimeout(type,80 + Math.random()*30);
+    }
+    function erase(){
+      const w = words[wi];
+      tEl.textContent = w.slice(0, ci-1);
+      ci--;
+      if(ci<=0){ wi = (wi+1)%words.length; setTimeout(type,300) } else setTimeout(erase,40);
+    }
+    if(tEl) type();
+
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // simple contact handler
+    function handleSubmit(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if(!name||!email){alert('Please complete the form.'); return}
+      // demo success animation
+      const btn = document.querySelector('.submit');
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
+      setTimeout(()=>{
+        btn.textContent = 'Sent ✓';
+        btn.style.opacity = '0.9';
+        btn.disabled = false;
+      },1200);
+    }
+
+    // tiny animation for load bars
+    const style = document.createElement('style');
+    style.textContent = '@keyframes load{0%{width:0}100%{width:100%}}';
+    document.head.appendChild(style);
+
+    // smooth intro for logo
+    window.addEventListener('load',()=>{
+      document.querySelectorAll('.fade-in, .reveal-up').forEach((el,i)=>setTimeout(()=>el.classList.add('show'), 120 + i*80));
+    })
+  </script>
+</body>
+</html>
